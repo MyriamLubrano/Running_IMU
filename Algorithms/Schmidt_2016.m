@@ -35,7 +35,7 @@ th_acc = 5;                     % 5g threshold
 dead_time = round(0.09*fs);     % 90 ms
 search_win = round(0.15*fs);    % 150 ms window
 tol = 0.1;                      % tolerance for considering slope as constant, to be adapted
-dist = 0.07*fs;                 % to be adapted
+dist = round(0.07*fs);          % to be adapted
 
 % Check for the gyroscope
 use_gyr = (nargin == 4) && ~isempty(gyr);
@@ -96,7 +96,7 @@ for w = 1:length(win_start)
             
             % Minimum in the range
             range = lower_bound:pk_loc;
-            [~,lmin] = min(seg_acc(range));
+            [~,lmin] = min(segm_acc(range));
             IC_k = range(lmin);
         end    
     else
@@ -110,8 +110,8 @@ for w = 1:length(win_start)
     IC = [IC; IC_k+(win_start(w)-1)];
 
     % TO detection
-    start_TO = IC(end)+dead_time;
-    end_TO = start_TO+search_win;
+    start_TO = IC_k+dead_time;
+    end_TO = min(start_TO+search_win,length(segm_acc));
 
     [~,to_local] = min(segm_acc(start_TO:end_TO));
 
